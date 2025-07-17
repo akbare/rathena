@@ -286,6 +286,7 @@ CREATE TABLE IF NOT EXISTS `char` (
   `body_direction` tinyint(1) unsigned NOT NULL default '0',
   `disable_call` tinyint(3) unsigned NOT NULL default '0',
   `disable_partyinvite` tinyint(1) unsigned NOT NULL default '0',
+  `show_costumes` tinyint(1) unsigned NOT NULL default '1',
   PRIMARY KEY  (`char_id`),
   UNIQUE KEY `name_key` (`name`),
   KEY `account_id` (`account_id`),
@@ -1148,5 +1149,18 @@ CREATE TABLE IF NOT EXISTS `vendings` (
   `head_direction` CHAR( 1 ) NOT NULL DEFAULT '0',
   `sit` CHAR( 1 ) NOT NULL DEFAULT '1',
   `autotrade` tinyint(4) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM;
+
+--
+-- Table structure for table `macro_user_report`
+--
+
+CREATE TABLE IF NOT EXISTS `macro_user_report` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `reporter_aid` INT UNSIGNED NOT NULL,
+  `reported_aid` INT UNSIGNED NOT NULL,
+  `report_type` INT UNSIGNED NOT NULL,
+  `report_msg` VARCHAR(101) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM;

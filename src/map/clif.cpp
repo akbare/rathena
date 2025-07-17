@@ -4038,10 +4038,11 @@ void clif_changelook(struct block_list *bl, int32 type, int32 val) {
 #if PACKETVER < 20150513
 				return;
 #else
+#if PACKETVER < 20231220
 				if( val != 0 && sc != nullptr && sc->option&OPTION_COSTUME ){
  					val = 0;
 				}
-
+#endif
  				vd->look[LOOK_BODY2] = val;
 #endif
 				break;
@@ -9331,11 +9332,15 @@ void clif_guild_position_selected(map_session_data& sd)
 void clif_emotion( block_list& bl, emotion_type type ){
 	PACKET_ZC_EMOTION p{};
 
+#if (PACKETVER_MAIN_NUM < 20230925)
 	p.packetType = HEADER_ZC_EMOTION;
 	p.GID = bl.id;
 	p.type = static_cast<decltype(p.type)>( type );
 
 	clif_send( &p, sizeof(p), &bl, AREA );
+#else
+	clif_emotion2(&bl, 0, type);
+#endif
 }
 
 
@@ -10854,6 +10859,8 @@ void clif_parse_LoadEndAck(int32 fd,map_session_data *sd)
 				sc_start(sd,sd, SC_KNOWLEDGE, 100, lv, skill_get_time(SG_KNOWLEDGE, lv));
 		}
 
+		pc_load_emotion_expantion_list(sd);
+
 		if(sd->pd && sd->pd->pet.intimate > 900)
 			clif_pet_emotion( *sd->pd, (sd->pd->pet.class_ - 100)*100 + 50 + pet_hungry_val(sd->pd) );
 
@@ -11020,6 +11027,7 @@ void clif_parse_LoadEndAck(int32 fd,map_session_data *sd)
 			channel_mjoin(sd); //join new map
 
 		clif_pk_mode_message(sd);
+		clif_goldpc_info( *sd );
 	}
 	
 	if( sd->guild && ( battle_config.guild_notice_changemap == 2 || guild_notice ) ){
@@ -11538,6 +11546,7 @@ void clif_parse_ChangeDir(int32 fd, map_session_data *sd)
 /// type:
 ///     @see enum emotion_type
 void clif_parse_Emotion(int32 fd, map_session_data *sd){
+#if (PACKETVER_MAIN_NUM < 20230925)
 	if( sd == nullptr ){
 		return;
 	}
@@ -11576,6 +11585,7 @@ void clif_parse_Emotion(int32 fd, map_session_data *sd){
 		clif_emotion( *sd, static_cast<emotion_type>( emoticon ) );
 	} else
 		clif_skill_fail( *sd, 1, USESKILL_FAIL_LEVEL, 1 );
+#endif
 }
 
 
@@ -14504,6 +14514,74 @@ void clif_parse_GuildMessage(int32 fd, map_session_data* sd){
 		bg_send_message(sd, output, strlen(output) );
 	else
 		guild_send_message(sd, output, strlen(output) );
+}
+
+/// Guild alliance chat message
+/// 0bde <packet len>.W <message>.?B (ZC_GUILD_ALLIANCECHAT)
+static void clif_guild_alliance_message(const struct mmo_guild &g, const char *mes, int32 len)
+{
+	PACKET_ZC_GUILD_ALLIANCECHAT *p = reinterpret_cast<PACKET_ZC_GUILD_ALLIANCECHAT*>( packet_buffer );
+	// -1 for null terminator
+	static const size_t max_len = CHAT_SIZE_MAX - sizeof( *p ) - 1;
+
+	map_session_data* sd = guild_getavailablesd(g);
+
+	// Ignore this message, if no guildmember is available
+	if (sd == nullptr)
+		return;
+
+	if( len == 0 ){
+		return;
+	} else if( len > max_len ){
+		ShowWarning("clif_guild_alliance_message: Truncated message '%s' (len=%" PRIuPTR ", max=%" PRIuPTR ", guild_id=%u).\n", mes, len, max_len, g.guild_id);
+		len = max_len;
+	}
+
+	p->packetType = HEADER_ZC_GUILD_ALLIANCECHAT;
+	p->packetLength = sizeof(*p);
+
+	safestrncpy(p->message, mes, len+1);
+	p->packetLength += static_cast<decltype(p->packetLength)>( len + 1 );
+
+	map_session_data* allysd;
+	for (const guild_alliance& al : g.alliance)
+	{
+		if (al.guild_id == 0 || al.opposition == 1)
+			continue;
+
+		const auto& ag = guild_search(al.guild_id);
+
+		if (!ag)
+			continue;
+
+		allysd = guild_getavailablesd(ag->guild);
+
+		if(allysd == nullptr)
+			continue;
+
+		clif_send(p, p->packetLength, allysd, GUILD);
+	}
+
+	clif_send(p, p->packetLength, sd, GUILD);
+}
+
+/// Validates and processes guild messages (CZ_GUILD_ALLIANCECHAT).
+/// 0bdd <packet len>.W <text>.?B (<name> : <message>) 00
+static void clif_parse_GuildAllianceMessage(int32 fd, map_session_data* sd){
+	char name[NAME_LENGTH], message[CHAT_SIZE_MAX], output[CHAT_SIZE_MAX+NAME_LENGTH*2];
+
+	// validate packet and retrieve name and message
+	if( !clif_process_message( sd, false, name, message, output ) )
+		return;
+
+	if (sd->status.guild_id == 0)
+		return;
+
+	auto g = guild_search(sd->status.guild_id);
+	if (!g)
+		return;
+
+	clif_guild_alliance_message(g->guild, output, strlen(output));
 }
 
 
@@ -17648,6 +17726,10 @@ void clif_parse_configuration( int32 fd, map_session_data* sd ){
 
 			sd->hd->homunculus.autofeed = flag;
 			break;
+		case CONFIG_SHOW_COSTUMES:
+			sd->status.show_costumes = flag;
+			pc_set_costume_view(sd);
+			break;
 		default:
 			ShowWarning( "clif_parse_configuration: received unknown configuration type '%d'...\n", type );
 			return;
@@ -20269,24 +20351,15 @@ void clif_display_pinfo( map_session_data& sd ){
 		 * EXP
 		 */
 		//0:PCRoom
-		details_bexp[PINFO_BASIC] = map_getmapflag( sd.m, MF_BEXP );
-		if (details_bexp[PINFO_BASIC] == 100 || !details_bexp[PINFO_BASIC])
-			details_bexp[PINFO_BASIC] = 0;
-		else {
-			if (details_bexp[PINFO_BASIC] < 100) {
-				details_bexp[PINFO_BASIC] = 100 - details_bexp[PINFO_BASIC];
+		if( pc_isvip( &sd ) ){
+			details_bexp[PINFO_BASIC] = battle_config.vip_base_exp_increase;
+			if (details_bexp[PINFO_BASIC] < 0)
 				details_bexp[PINFO_BASIC] = 0 - details_bexp[PINFO_BASIC];
-			} else
-				details_bexp[PINFO_BASIC] = details_bexp[PINFO_BASIC] - 100;
-		}
+		} else
+			details_bexp[PINFO_BASIC] = 0;
 
 		//1:Premium
-		if( pc_isvip( &sd ) ){
-			details_bexp[PINFO_PREMIUM] = battle_config.vip_base_exp_increase * battle_config.base_exp_rate / 100;
-			if (details_bexp[PINFO_PREMIUM] < 0)
-				details_bexp[PINFO_PREMIUM] = 0 - details_bexp[PINFO_PREMIUM];
-		} else
-			details_bexp[PINFO_PREMIUM] = 0;
+		details_bexp[PINFO_PREMIUM] = 0;
 
 		//2:Server
 		details_bexp[PINFO_SERVER] = battle_config.base_exp_rate;
@@ -20311,11 +20384,14 @@ void clif_display_pinfo( map_session_data& sd ){
 
 		//1:Premium
 		if( pc_isvip( &sd ) ){
-			details_drop[PINFO_PREMIUM] = (battle_config.vip_drop_increase * battle_config.item_rate_common) / 100;
-			if (details_drop[PINFO_PREMIUM] < 0)
-				details_drop[PINFO_PREMIUM] = 0 - details_drop[PINFO_PREMIUM];
+			details_drop[PINFO_BASIC] = battle_config.vip_drop_increase;
+			if (details_drop[PINFO_BASIC] < 0)
+				details_drop[PINFO_BASIC] = 0 - details_drop[PINFO_BASIC];
 		} else
-			details_drop[PINFO_PREMIUM] = 0;
+			details_drop[PINFO_BASIC] = 0;
+
+		//1:Premium
+		details_drop[PINFO_PREMIUM] = 0;
 
 		//2:Server
 		details_drop[PINFO_SERVER] = battle_config.item_rate_common;
@@ -20337,24 +20413,24 @@ void clif_display_pinfo( map_session_data& sd ){
 		 */
 		//! FIXME: Current penalty system makes this announcement unable to give info on + or - rate
 		//0:PCRoom
-		details_penalty[PINFO_BASIC] = 0;
-
-		//1:Premium
 		if( pc_isvip( &sd ) ){
-			details_penalty[PINFO_PREMIUM] = battle_config.vip_exp_penalty_base;
-			if (details_penalty[PINFO_PREMIUM] == 100)
-				details_penalty[PINFO_PREMIUM] = 0;
+			details_penalty[PINFO_BASIC] = battle_config.vip_exp_penalty_base;
+			if (details_penalty[PINFO_BASIC] == 100)
+				details_penalty[PINFO_BASIC] = 0;
 			else {
-				if (details_penalty[PINFO_PREMIUM] < 100) {
-					details_penalty[PINFO_PREMIUM] = 100 - details_penalty[PINFO_PREMIUM];
-					details_penalty[PINFO_PREMIUM] = 0 - details_penalty[PINFO_PREMIUM];
+				if (details_penalty[PINFO_BASIC] < 100) {
+					details_penalty[PINFO_BASIC] = 100 - details_penalty[PINFO_BASIC];
+					details_penalty[PINFO_BASIC] = 0 - details_penalty[PINFO_BASIC];
 				} else
-					details_penalty[PINFO_PREMIUM] = details_penalty[PINFO_PREMIUM] - 100;
+					details_penalty[PINFO_BASIC] = details_penalty[PINFO_BASIC] - 100;
 			}
 			if (battle_config.death_penalty_base > battle_config.vip_exp_penalty_base)
-				details_penalty[PINFO_PREMIUM] = battle_config.vip_exp_penalty_base - battle_config.death_penalty_base;
+				details_penalty[PINFO_BASIC] = battle_config.vip_exp_penalty_base - battle_config.death_penalty_base;
 		} else
-			details_penalty[PINFO_PREMIUM] = 0;
+			details_penalty[PINFO_BASIC] = 0;
+
+		//1:Premium
+		details_penalty[PINFO_PREMIUM] = 0;
 
 		//2:Server
 		details_penalty[PINFO_SERVER] = battle_config.death_penalty_base;
@@ -20376,9 +20452,9 @@ void clif_display_pinfo( map_session_data& sd ){
 	p->packetType = HEADER_ZC_PERSONAL_INFOMATION;
 	p->length = sizeof( *p );
 #if PACKETVER_MAIN_NUM >= 20120503 || PACKETVER_RE_NUM >= 20120502 || defined(PACKETVER_ZERO)
-	p->total_exp = 100 * 1000;
-	p->total_death = 100 * 1000;
-	p->total_drop = 100 * 1000;
+	p->total_exp = 0 * 1000;
+	p->total_death = 0 * 1000;
+	p->total_drop = 0 * 1000;
 #else
 	p->total_exp = 100;
 	p->total_death = 100;
@@ -21870,6 +21946,17 @@ void clif_ui_open( map_session_data& sd, enum out_ui_type ui_type, int32 data ){
 #else
 			return;
 #endif
+		case OUT_UI_CHANGE_MATERIAL:{
+#if PACKETVER_MAIN_NUM >= 20221019
+		{
+			PACKET_ZC_UI_OPEN3 p = {};
+			p.PacketType = HEADER_ZC_UI_OPEN3;
+			p.UIType = ui_type;
+			clif_send(&p, sizeof( p ), &sd, SELF);
+		}
+#endif
+			return;
+		}
 	}
 
 	PACKET_ZC_UI_OPEN p = {};
@@ -22817,10 +22904,17 @@ bool clif_parse_stylist_buy_sub( map_session_data* sd, _look look, int16 index )
 	}
 
 	switch( look ){
+		case LOOK_BODY2:
+#if PACKETVER >= 20231220
+			if (!entry->required_job.empty()) {
+				if (std::find(entry->required_job.begin(), entry->required_job.end(), sd->status.class_) == entry->required_job.end()) {
+					return false;
+				}
+			}
+#endif
 		case LOOK_HAIR:
 		case LOOK_HAIR_COLOR:
 		case LOOK_CLOTHES_COLOR:
-		case LOOK_BODY2:
 			pc_changelook( sd, look, entry->value );
 			break;
 		case LOOK_HEAD_BOTTOM:
@@ -22850,6 +22944,53 @@ bool clif_parse_stylist_buy_sub( map_session_data* sd, _look look, int16 index )
 }
 
 void clif_parse_stylist_buy( int32 fd, map_session_data* sd ){
+	if( sd == nullptr ){
+		return;
+	}
+#if PACKETVER >= 20231220
+	const PACKET_CZ_REQ_STYLE_CHANGE3* p = reinterpret_cast<PACKET_CZ_REQ_STYLE_CHANGE3*>(RFIFOP(fd, 0));
+
+	for (int i = 0; i < p->count; i++) {
+		if (p->data[i].value == 0)
+			continue;
+
+		switch (p->data[i].action) {
+		case 0:
+			if(!clif_parse_stylist_buy_sub(sd, LOOK_HAIR_COLOR, p->data[i].value))
+				clif_stylist_response(sd, true);
+			break;
+		case 1:
+			if(!clif_parse_stylist_buy_sub(sd, LOOK_HAIR, p->data[i].value))
+				clif_stylist_response(sd, true);
+			break;
+		case 2:
+			if(!clif_parse_stylist_buy_sub(sd, LOOK_CLOTHES_COLOR, p->data[i].value))
+				clif_stylist_response(sd, true);
+			break;
+		case 3:
+			if(!clif_parse_stylist_buy_sub(sd, LOOK_HEAD_TOP, p->data[i].value))
+				clif_stylist_response(sd, true);
+			break;
+		case 4:
+			if(!clif_parse_stylist_buy_sub(sd, LOOK_HEAD_MID, p->data[i].value))
+				clif_stylist_response(sd, true);
+			break;
+		case 5:
+			if(!clif_parse_stylist_buy_sub(sd, LOOK_HEAD_BOTTOM, p->data[i].value))
+				clif_stylist_response(sd, true);
+			break;
+		case 9:
+			if(!clif_parse_stylist_buy_sub(sd, LOOK_BODY2, p->data[i].value))
+				clif_stylist_response(sd, true);
+			break;
+		default:
+			ShowError("clif_parse_stylist_buy: Unknown action type %d\n", p->data[i].action);
+			break;
+		}
+	}
+
+	clif_stylist_response(sd, false);
+#else
 #if PACKETVER >= 20151104
 #if PACKETVER >= 20180516
 	const PACKET_CZ_REQ_STYLE_CHANGE2* p = reinterpret_cast<PACKET_CZ_REQ_STYLE_CHANGE2*>( RFIFOP( fd, 0 ) );
@@ -22894,6 +23035,7 @@ void clif_parse_stylist_buy( int32 fd, map_session_data* sd ){
 #endif
 
 	clif_stylist_response( sd, false );
+#endif
 #endif
 }
 
@@ -24773,6 +24915,120 @@ void clif_parse_enchantwindow_upgrade( int32 fd, map_session_data* sd ){
 #endif
 }
 
+void clif_parse_enchantwindow_upgrade_random(int32 fd, map_session_data *sd)
+{
+#if PACKETVER_MAIN_NUM >= 20230920
+	struct PACKET_CZ_REQUEST_RANDOM_UPGRADE_ENCHANT *p = (struct PACKET_CZ_REQUEST_RANDOM_UPGRADE_ENCHANT*)RFIFOP(fd, 0);
+
+	if( sd->state.item_enchant_index != p->clientLuaIndex ){
+		return;
+	}
+
+	uint16 index = server_index( p->index );
+
+	if( index >= MAX_INVENTORY ){
+		return;
+	}
+
+	if( sd->inventory_data[index] == nullptr ){
+		return;
+	}
+
+	struct item& selected_item = sd->inventory.u.items_inventory[index];
+	std::shared_ptr<s_item_enchant> enchant = item_enchant_db.find( p->clientLuaIndex );
+
+	if( enchant == nullptr ){
+		return;
+	}
+
+	if( !clif_parse_enchant_basecheck( selected_item, enchant ) ){
+		return;
+	}
+
+	uint16 slot = p->slot;
+
+	if( slot >= MAX_SLOTS ){
+		return;
+	}
+
+	if( slot < sd->inventory_data[index]->slots ){
+		return;
+	}
+
+	if( selected_item.card[slot] == 0 ){
+		return;
+	}
+
+	std::shared_ptr<s_item_enchant_slot> enchant_slot = util::umap_find( enchant->slots, slot );
+
+	if( enchant_slot == nullptr ){
+		return;
+	}
+
+	std::shared_ptr<s_item_enchant_random_upgrade> random_upgrades = util::umap_find( enchant_slot->random_upgrade.enchants, selected_item.card[slot] );
+
+	if( random_upgrades == nullptr ){
+		return;
+	}
+
+	if( sd->status.zeny < random_upgrades->zeny ){
+		return;
+	}
+
+	std::unordered_map<uint16, uint16> materials;
+
+	for( const auto& entry : random_upgrades->materials ){
+		int16 idx = pc_search_inventory( sd, entry.first );
+
+		if( idx < 0 ){
+			return;
+		}
+
+		if( sd->inventory.u.items_inventory[idx].amount < entry.second ){
+			return;
+		}
+
+		materials[idx] = entry.second;
+	}
+
+	if( pc_payzeny( sd, random_upgrades->zeny, LOG_TYPE_ENCHANT ) != 0 ){
+		return;
+	}
+
+	for( const auto& entry : materials ){
+		if( pc_delitem( sd, entry.first, entry.second, 0, 0, LOG_TYPE_ENCHANT )  != 0 ){
+			return;
+		}
+	}
+
+	// Log removal of item
+	log_pick_pc( sd, LOG_TYPE_ENCHANT, -1, &selected_item );
+
+	size_t maximum = 3 * random_upgrades->enchants.size();
+	bool enchanted = false;
+
+	for( int32 i = 0; i < maximum; i++ ){
+		std::shared_ptr<s_item_enchant_normal_sub> random_upgrade = util::umap_random( random_upgrades->enchants );
+
+		if( rnd_value( 0, 100000 ) < random_upgrade->chance ){
+			selected_item.card[slot] = random_upgrade->item_id;
+			enchanted = true;
+			break;
+		}
+	}
+
+	if( !enchanted ){
+		std::shared_ptr<s_item_enchant_normal_sub> random_upgrade = util::umap_random( random_upgrades->enchants );
+		selected_item.card[slot] = random_upgrade->item_id;
+	}
+
+	// Log retrieving the item again -> with the new enchant
+	log_pick_pc( sd, LOG_TYPE_ENCHANT, 1, &selected_item );
+
+	clif_enchantwindow_result( *sd, true, selected_item.card[slot] );
+#endif
+}
+
 void clif_parse_enchantwindow_reset( int32 fd, map_session_data* sd ){
 #if PACKETVER_MAIN_NUM >= 20201118 || PACKETVER_RE_NUM >= 20211103 || PACKETVER_ZERO_NUM >= 20221024
 	const PACKET_CZ_REQUEST_RESET_ENCHANT* p = reinterpret_cast<PACKET_CZ_REQUEST_RESET_ENCHANT*>( RFIFOP( fd, 0 ) );
@@ -25469,6 +25725,57 @@ void clif_set_npc_window_pos_percent(map_session_data& sd, int32 x, int32 y)
 #endif  // PACKETVER_MAIN_NUM >= 20220504
 }
 
+void clif_goldpc_info( map_session_data& sd ){
+#if PACKETVER_MAIN_NUM >= 20140508 || PACKETVER_RE_NUM >= 20140508 || defined(PACKETVER_ZERO)
+	const static int32 client_max_seconds = 3600;
+	if( battle_config.feature_goldpc_active ){
+		struct PACKET_ZC_GOLDPCCAFE_POINT p = {};
+		p.PacketType = HEADER_ZC_GOLDPCCAFE_POINT;
+		p.isActive = pc_isvip( &sd ) ? true : false;
+		if( battle_config.feature_goldpc_vip && pc_isvip( &sd ) ){
+			p.mode = 2;
+		}else{
+			p.mode = 1;
+		}
+		p.point = (int32)pc_readparam( &sd, SP_GOLDPC_POINTS );
+		if( sd.goldpc_tid != INVALID_TIMER ){
+			const struct TimerData* td = get_timer( sd.goldpc_tid );
+			if( td != nullptr ){
+				t_tick remaining = td->tick - gettick();
+				remaining += ( remaining % 1000 );
+				p.playedTime = (int32)( client_max_seconds - ( remaining / 1000 ) );
+			}else{
+				p.playedTime = 0;
+			}
+		}else{
+			p.playedTime = client_max_seconds;
+		}
+		clif_send( &p, sizeof( p ), &sd, SELF);
+	}
+#endif
+}
+
+void clif_parse_dynamic_npc( int fd, map_session_data* sd ){
+#if PACKETVER_MAIN_NUM >= 20140430 || PACKETVER_RE_NUM >= 20140430 || defined(PACKETVER_ZERO)
+	struct PACKET_CZ_DYNAMICNPC_CREATE_REQUEST* p = (struct PACKET_CZ_DYNAMICNPC_CREATE_REQUEST*)RFIFOP( fd, 0 );
+	char npcname[NPC_NAME_LENGTH + 1];
+	if( strncasecmp( "GOLDPCCAFE", p->name, sizeof( p->name ) ) == 0 ){
+		safestrncpy( npcname, p->name, sizeof( npcname ) );
+	}else{
+		return;
+	}
+	struct npc_data* nd = npc_name2id( npcname );
+	if( nd == nullptr ){
+		ShowError( "clif_parse_dynamic_npc: Original NPC \"%s\" was not found.\n", npcname );
+		clif_dynamicnpc_result( *sd, DYNAMICNPC_RESULT_UNKNOWNNPC );
+		return;
+	}
+	if( npc_duplicate_npc_for_player( *nd, *sd ) != nullptr ){
+		clif_dynamicnpc_result( *sd, DYNAMICNPC_RESULT_SUCCESS );
+	}
+#endif
+}
+
 /// Displays a special popup.
 /// Works only if player moved from one map to another.
 /// 0bbe <popup id>.L (ZC_SPECIALPOPUP)
@@ -25535,6 +25842,277 @@ void clif_parse_MoveFromKafraFav( int32 fd, map_session_data* sd ){
 		storage_storageget( sd, &sd->premiumStorage, item_index, item_amount, true );
 	}
 #endif
+}
+
+/*==========================================
+ * emotion 2 [@Asheraf]
+ *------------------------------------------*/
+void clif_parse_emotion2(const int32 fd, map_session_data* const sd)
+{
+#if (PACKETVER_MAIN_NUM >= 20230925)
+	nullpo_retv(sd);
+
+	const PACKET_CZ_REQ_EMOTION2* const Packet = reinterpret_cast<PACKET_CZ_REQ_EMOTION2*>(RFIFOP(fd, 0));
+
+	pc_use_emotion(sd, Packet->ExpantionId, Packet->EmotionId);
+#endif
+}
+
+void clif_emotion2(block_list* const bl, const uint16 ExpantionId, const uint16 EmotionId)
+{
+#if (PACKETVER_MAIN_NUM >= 20230925)
+	nullpo_retv(bl);
+
+	PACKET_ZC_EMOTION2 Packet = {};
+	Packet.PacketType = HEADER_ZC_EMOTION2;
+	Packet.GID = bl->id;
+	Packet.ExpantionId = ExpantionId;
+	Packet.EmotionId = EmotionId;
+
+	clif_send(&Packet, sizeof(PACKET_ZC_EMOTION2), bl, AREA);
+#endif
+}
+
+void clif_emotion2_fail(map_session_data* const sd, const uint16 ExpantionId, const uint16 EmotionId, const EEmotionStatus Status)
+{
+#if (PACKETVER_MAIN_NUM >= 20230925)
+	nullpo_retv(sd);
+
+	const int32 fd = sd->fd;
+
+	WFIFOHEAD(fd, sizeof(PACKET_ZC_EMOTION2_FAIL));
+
+	PACKET_ZC_EMOTION2_FAIL* const Packet = reinterpret_cast<PACKET_ZC_EMOTION2_FAIL*>(WFIFOP(fd, 0));
+	Packet->PacketType = HEADER_ZC_EMOTION2_FAIL;
+	Packet->ExpantionId = ExpantionId;
+	Packet->EmotionId = EmotionId;
+	Packet->Status = Status;
+
+	WFIFOSET(fd, sizeof(PACKET_ZC_EMOTION2_FAIL));
+#endif
+}
+
+void clif_parse_emotion2_expantion(const int32 fd, map_session_data* const sd)
+{
+#if (PACKETVER_MAIN_NUM >= 20230925)
+	nullpo_retv(sd);
+
+	const PACKET_CZ_REQ_EMOTION2_EXPANTION* const Packet = reinterpret_cast<PACKET_CZ_REQ_EMOTION2_EXPANTION*>(RFIFOP(fd, 0));
+
+	pc_buy_emotion_expantion(sd, Packet->ExpantionId, Packet->ItemId, Packet->Amount);
+#endif
+}
+
+void clif_emotion2_expantion(map_session_data* const sd, const uint16 ExpantionId, const bool bRented, const uint32 RentEndTime)
+{
+#if (PACKETVER_MAIN_NUM >= 20230925)
+	nullpo_retv(sd);
+
+	const int32 fd = sd->fd;
+
+	WFIFOHEAD(fd, sizeof(PACKET_ZC_EMOTION2_EXPANTION));
+
+	PACKET_ZC_EMOTION2_EXPANTION* const Packet = reinterpret_cast<PACKET_ZC_EMOTION2_EXPANTION*>(WFIFOP(fd, 0));
+	Packet->PacketType = HEADER_ZC_EMOTION2_EXPANTION;
+	Packet->ExpantionId = ExpantionId;
+	Packet->bRented = bRented;
+	Packet->Timestamp = RentEndTime;
+
+	WFIFOSET(fd, sizeof(PACKET_ZC_EMOTION2_EXPANTION));
+#endif
+}
+
+void clif_emotion2_expantion_fail(map_session_data* const sd, const uint16 ExpantionId, const EEmotionExpantionStatus Status)
+{
+#if (PACKETVER_MAIN_NUM >= 20230925)
+	nullpo_retv(sd);
+
+	const int fd = sd->fd;
+
+	WFIFOHEAD(fd, sizeof(PACKET_ZC_EMOTION2_EXPANTION_FAIL));
+
+	PACKET_ZC_EMOTION2_EXPANTION_FAIL* const Packet = reinterpret_cast<PACKET_ZC_EMOTION2_EXPANTION_FAIL*>(WFIFOP(fd, 0));
+	Packet->PacketType = HEADER_ZC_EMOTION2_EXPANTION_FAIL;
+	Packet->ExpantionId = ExpantionId;
+	Packet->Status = Status;
+
+	WFIFOSET(fd, sizeof(PACKET_ZC_EMOTION2_EXPANTION_FAIL));
+#endif
+}
+
+void clif_emotion2_expantion_list(map_session_data* const sd, const std::vector<PACKET_ZC_EMOTION2_EXPANTION_LIST_SUB>& List)
+{
+#if (PACKETVER_MAIN_NUM >= 20230925)
+	nullpo_retv(sd);
+
+	const int fd = sd->fd;
+
+	const size_t PacketTotalSize = sizeof(PACKET_ZC_EMOTION2_EXPANTION_LIST) + sizeof(PACKET_ZC_EMOTION2_EXPANTION_LIST_SUB) * List.size();
+	WFIFOHEAD(fd, PacketTotalSize);
+
+	PACKET_ZC_EMOTION2_EXPANTION_LIST* const Packet = reinterpret_cast<PACKET_ZC_EMOTION2_EXPANTION_LIST*>(WFIFOP(fd, 0));
+	Packet->PacketType = HEADER_ZC_EMOTION2_EXPANTION_LIST;
+	Packet->Timestamp = uint32(time(nullptr));
+	Packet->Timezone = 540; // Seems to be 9 (Korean UTC) * 60
+
+	for (size_t Num = 0; Num < List.size(); ++Num)
+	{
+		Packet->List[Num] = List[Num];
+	}
+
+	Packet->PacketLength = uint16(PacketTotalSize);
+
+	WFIFOSET(fd, PacketTotalSize);
+#endif
+}
+
+/*==========================================
+ * macro user report client packet processing function
+ *------------------------------------------*/
+void clif_parse_macro_user_report(int32 fd, map_session_data *sd)
+{
+#if PACKETVER_MAIN_NUM >= 20230915
+	if( sd == nullptr ){
+		return;
+	}
+
+	const PACKET_CZ_MACRO_USER_REPORT_REQ* packet = reinterpret_cast<PACKET_CZ_MACRO_USER_REPORT_REQ*>(RFIFOP(fd, 0));
+
+	//
+	// Packets that may be forged needs to be integrity checked before processing them.
+	//
+
+	if (packet->reportType > 1)
+	{
+		return;
+	}
+
+	if (packet->reporterAID == packet->reportedAID)
+	{
+		return;
+	}
+
+	if (packet->reporterAID != sd->status.account_id)
+	{
+		return;
+	}
+
+	map_session_data* tsd = map_id2sd(packet->reportedAID);
+	if (tsd == nullptr)
+	{
+		return;
+	}
+
+	//
+	// Checks whether the reported user character name matches.
+	//
+
+	if (strcmpi(packet->reportName, tsd->status.name) != 0)
+	{
+		return;
+	}
+
+	//
+	// Limits the maximum report count per reporter user.
+	//
+
+	const uint32 reportCount = static_cast<uint32>(pc_readreg2(sd, "#MUR_ReportCount"));
+	if (reportCount > 999)
+	{
+		return;
+	}
+
+	pc_setreg2(sd, "#MUR_ReportCount", reportCount + 1);
+
+	//
+	// Limits the interval between reports per reporter user.
+	//
+
+	const uint32 lastReportTime = static_cast<uint32>(pc_readreg2(sd, "#MUR_LastReportTime"));
+	if (lastReportTime > 0 && lastReportTime + 60 > time(nullptr))
+	{
+		clif_macro_user_report_ack(sd, MACRO_USER_REPORT_COOLTIME, nullptr);
+		return;
+	}
+
+	pc_setreg2(sd, "#MUR_LastReportTime", static_cast<uint32>(time(nullptr)));
+
+	chrif_macro_user_report(packet->reporterAID, packet->reportedAID, packet->reportType, packet->reportMessage);
+	clif_macro_user_report_ack(sd, MACRO_USER_REPORT_SUCCESS, packet->reportName);
+#endif
+}
+
+void clif_macro_user_report_ack(map_session_data *sd, int32 status, const char* report_name)
+{
+#if PACKETVER_MAIN_NUM >= 20230915
+
+	PACKET_ZC_MACRO_USER_REPORT_ACK packet = {};
+	packet.packetType = HEADER_ZC_MACRO_USER_REPORT_ACK;
+	packet.reporterAID = sd->status.account_id;
+
+	if (report_name != nullptr)
+	{
+		safestrncpy(packet.reportName, report_name, sizeof(packet.reportName));
+	}
+	else
+	{
+		safestrncpy(packet.reportName, "", sizeof(packet.reportName));
+	}
+
+	packet.status = status;
+	clif_send(&packet, sizeof(packet),sd,SELF);
+#endif
+}
+
+void clif_quest_status_ack(map_session_data* const sd, const PACKET_CZ_QUEST_STATUS_REQ_SUB* const QuestList, const uint16 QuestCount)
+{
+	uint8 Buffer[2048];
+	
+	const uint16 PacketLength = sizeof(PACKET_ZC_QUEST_STATUS_ACK) + QuestCount * sizeof(PACKET_ZC_QUEST_STATUS_ACK_SUB);
+	if (PacketLength > sizeof(Buffer))
+	{
+		// Buffer Overflow
+		return;
+	}
+
+	PACKET_ZC_QUEST_STATUS_ACK* const Packet = reinterpret_cast<PACKET_ZC_QUEST_STATUS_ACK*>(Buffer);
+	Packet->PacketType = HEADER_ZC_QUEST_STATUS_ACK;
+	Packet->PacketLength = PacketLength;
+
+	PACKET_ZC_QUEST_STATUS_ACK_SUB* const List = reinterpret_cast<PACKET_ZC_QUEST_STATUS_ACK_SUB*>(Buffer + sizeof(PACKET_ZC_QUEST_STATUS_ACK));
+	for (size_t Num = 0; Num < QuestCount; ++Num)
+	{
+		const uint32 QuestID = QuestList[Num].QuestID;
+		uint8 QuestStatus = Q_INACTIVE;
+
+		for (size_t QuestNum = 0; QuestNum < sd->num_quests; ++QuestNum)
+		{
+			if (QuestID == sd->quest_log[QuestNum].quest_id)
+			{
+				QuestStatus = (sd->quest_log[QuestNum].state == Q_COMPLETE);
+				break;
+			}
+		}
+
+		List[Num].QuestID = QuestID;
+		List[Num].QuestStatus = QuestStatus;
+
+	}
+
+	clif_send(Packet, Packet->PacketLength, sd, SELF);
+}
+
+void clif_parse_quest_status(const int32 fd, map_session_data* const sd)
+{
+	const PACKET_CZ_QUEST_STATUS_REQ* const Packet = reinterpret_cast<PACKET_CZ_QUEST_STATUS_REQ*>(RFIFOP(fd, 0));
+	if (Packet->PacketLength <= (sizeof(PACKET_CZ_QUEST_STATUS_REQ) + sizeof(PACKET_CZ_QUEST_STATUS_REQ_SUB)))
+	{
+		return;
+	}
+
+	const PACKET_CZ_QUEST_STATUS_REQ_SUB* const QuestList = reinterpret_cast<PACKET_CZ_QUEST_STATUS_REQ_SUB*>(RFIFOP(fd, sizeof(PACKET_CZ_QUEST_STATUS_REQ)));
+	const uint16 QuestCount = uint16(int16(Packet->PacketLength - sizeof(PACKET_CZ_QUEST_STATUS_REQ)) / sizeof(PACKET_CZ_QUEST_STATUS_REQ_SUB));
+	clif_quest_status_ack(sd, QuestList, QuestCount);
 }
 
 /*==========================================
