@@ -1696,6 +1696,11 @@
 	packet(0x09DD,-1); // ZC_NOTIFY_STANDENTRY10
 #endif
 
+//2014-04-30Ragexe
+#if PACKETVER_MAIN_NUM >= 20140430 || PACKETVER_RE_NUM >= 20140430 || defined(PACKETVER_ZERO)
+	parseable_packet( HEADER_CZ_DYNAMICNPC_CREATE_REQUEST, sizeof( PACKET_CZ_DYNAMICNPC_CREATE_REQUEST ), clif_parse_dynamic_npc, 0 );
+#endif
+
 // 2014-10-08Ragexe
 #if PACKETVER >= 20141008
 	parseable_packet(0x9FB, -1, clif_parse_pet_evolution, 2, 4); // CZ_PET_EVOLUTION
@@ -2022,24 +2027,63 @@
 	parseable_packet( HEADER_CZ_RESET_SKILL, sizeof( struct PACKET_CZ_RESET_SKILL ), clif_parse_reset_skill, 0 );
 #endif
 
+/*
 #if PACKETVER_MAIN_NUM >= 20230607
 	parseable_packet( HEADER_CZ_ALLY_CHAT, -1, clif_parse_dull, 0 );
 #endif
+*/
 
+/*
 #if PACKETVER_MAIN_NUM >= 20230705
 	parseable_packet( HEADER_CZ_REQ_EMOTION_EXPANSION, sizeof( struct PACKET_CZ_REQ_EMOTION_EXPANSION ), clif_parse_dull, 0 );
 #endif
+*/
 
+/*
 #if PACKETVER_MAIN_NUM >= 20230802
 	parseable_packet( HEADER_CZ_QUEST_STATUS_REQ, -1, clif_parse_dull, 0 );
 #endif
+*/
 
+/*
 #if PACKETVER_MAIN_NUM >= 20230830
 	parseable_packet( HEADER_CZ_REQ_REPORT_USER, sizeof( struct PACKET_CZ_REQ_REPORT_USER ), clif_parse_dull, 0 );
+#endif
+*/
+
+#if PACKETVER_MAIN_NUM >= 20230915
+	parseable_packet(HEADER_CZ_MACRO_USER_REPORT_REQ, sizeof(struct PACKET_CZ_MACRO_USER_REPORT_REQ), clif_parse_macro_user_report, 0);
+#endif
+
+#if PACKETVER_MAIN_NUM >= 20230920
+	parseable_packet(HEADER_CZ_REQUEST_RANDOM_UPGRADE_ENCHANT, sizeof(struct PACKET_CZ_REQUEST_RANDOM_UPGRADE_ENCHANT), clif_parse_enchantwindow_upgrade_random, 0);
+	parseable_packet(HEADER_CZ_REQUEST_PERFECT_UPGRADE_ENCHANT, sizeof(struct PACKET_CZ_REQUEST_PERFECT_UPGRADE_ENCHANT), clif_parse_enchantwindow_upgrade, 0);
+#endif
+
+#if (PACKETVER_MAIN_NUM >= 20230925)
+	parseable_packet(HEADER_CZ_REQ_EMOTION2, sizeof(PACKET_CZ_REQ_EMOTION2), clif_parse_emotion2, 0);
+	packet(HEADER_ZC_EMOTION2, sizeof(PACKET_ZC_EMOTION2));
+	packet(HEADER_ZC_EMOTION2_FAIL, sizeof(PACKET_ZC_EMOTION2_FAIL));
+	parseable_packet(HEADER_CZ_REQ_EMOTION2_EXPANTION, sizeof(PACKET_CZ_REQ_EMOTION2_EXPANTION), clif_parse_emotion2_expantion, 0);
+	packet(HEADER_ZC_EMOTION2_EXPANTION, sizeof(PACKET_ZC_EMOTION2_EXPANTION));
+	packet(HEADER_ZC_EMOTION2_EXPANTION_FAIL, sizeof(PACKET_ZC_EMOTION2_EXPANTION_FAIL));
+	packet(HEADER_ZC_EMOTION2_EXPANTION_LIST, -1);
+#endif
+
+#if PACKETVER_MAIN_NUM >= 20231115
+	parseable_packet(HEADER_CZ_GUILD_ALLIANCECHAT, -1, clif_parse_GuildAllianceMessage, 2, 4);
+#endif
+
+#if PACKETVER >= 20231220
+	parseable_packet(HEADER_CZ_REQ_STYLE_CHANGE3, -1, clif_parse_stylist_buy, 0);
 #endif
 
 #if PACKETVER_MAIN_NUM >= 20240502
 	parseable_packet( HEADER_CZ_GM_CHECKER, sizeof( struct PACKET_CZ_GM_CHECKER ), clif_parse_macro_checker, 0 );
+#endif
+
+#if PACKETVER_MAIN_NUM >= 20240516
+	parseable_packet(HEADER_CZ_QUEST_STATUS_REQ, -1, clif_parse_quest_status, 0);
 #endif
 
 #if PACKETVER_MAIN_NUM >= 20250122

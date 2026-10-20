@@ -8208,7 +8208,7 @@ Body:
             Level: 3
           - Name: NW_MAGAZINE_FOR_ONE
             Level: 3
-          - Name: NW_WILD_FIRE
+          - Name: NW_WILD_SHOT
             Level: 3
   - Job: Hyper_Novice
     Inherit:
@@ -8641,13 +8641,6 @@ Body:
             Level: 5
           - Name: SS_ANTENPOU
             Level: 5
-      - Name: SS_FOUR_CHARM
-        MaxLevel: 1
-        Requires:
-          - Name: KO_KAIHOU
-            Level: 1
-          - Name: SS_SHINKIROU
-            Level: 1
   - Job: Shiranui
     Inherit:
       Novice: true
@@ -8751,10 +8744,3 @@ Body:
             Level: 5
           - Name: SS_ANTENPOU
             Level: 5
-      - Name: SS_FOUR_CHARM
-        MaxLevel: 1
-        Requires:
-          - Name: KO_KAIHOU
-            Level: 1
-          - Name: SS_SHINKIROU
-            Level: 1

@@ -4225,7 +4225,6 @@ Body:
       IsTrap: true
       AlterRangeResearchTrap: true
       IgnoreHovering: true
-      IgnoreNonCritAtkBonus: true
       AllowOnWarg: true
     Range: 3
     Hit: Single
@@ -4527,7 +4526,6 @@ Body:
       IsTrap: true
       AlterRangeResearchTrap: true
       IgnoreHovering: true
-      IgnoreNonCritAtkBonus: true
       AllowOnWarg: true
     Range: 3
     Hit: Single
@@ -4582,7 +4580,6 @@ Body:
       TargetTrap: true
       AlterRangeResearchTrap: true
       IgnoreHovering: true
-      IgnoreNonCritAtkBonus: true
       AllowOnWarg: true
     Range: 3
     Hit: Single
@@ -5297,7 +5294,6 @@ Body:
     DamageFlags:
       IgnoreFlee: true
     Flags:
-      IgnoreNonCritAtkBonus: true
       IsQuest: true
     Range: 7
     Hit: Single
@@ -5431,12 +5427,14 @@ Body:
     MaxLevel: 5
     Type: Weapon
     TargetType: Attack
+    DamageFlags:
+      IgnoreFlee: true
     Flags:
       IsNpc: true
     Range: -7
     Hit: Single
     HitCount: 1
-    Element: Ghost
+    Element: Weapon
   - Id: 160
     Name: NPC_RANGEATTACK
     Description: Stand off attack
@@ -7062,8 +7060,6 @@ Body:
     DamageFlags:
       IgnoreDefense: true
       SimpleDefense: true
-    Flags:
-      IgnoreNonCritAtkBonus: true
     Range: 9
     Hit: Single
     HitCount: 1
@@ -9873,8 +9869,6 @@ Body:
     MaxLevel: 1
     Type: Weapon
     TargetType: Attack
-    Flags:
-      IgnoreNonCritAtkBonus: true
     Range: 9
     Hit: Multi_Hit
     HitCount: 1
@@ -9895,7 +9889,7 @@ Body:
     Hit: Single
     HitCount: 1
     CastTime: 700
-    Duration1: 180000
+    Duration1: 60000
     FixedCastTime: 700
     CastTimeFlags:
       IgnoreDex: true
@@ -9974,7 +9968,6 @@ Body:
     Flags:
       IgnoreAutoGuard: true
       IgnoreCicada: true
-      IgnoreNonCritAtkBonus: true
     Hit: Single
     HitCount: 1
     Requires:
@@ -10340,8 +10333,6 @@ Body:
     DamageFlags:
       IgnoreFlee: true
       IgnoreDefCard: true
-    Flags:
-      IgnoreNonCritAtkBonus: true
     Range: 9
     Hit: Multi_Hit
     HitCount: 1
@@ -14484,7 +14475,6 @@ Body:
     Flags:
       IgnoreBgReduction: true
       IgnoreGvgReduction: true
-      IgnoreNonCritAtkBonus: true
     Range: 9
     Hit: Single
     HitCount: 1
@@ -14582,7 +14572,6 @@ Body:
     Cooldown: 500
     Requires:
       SpCost: 8
-    Status: Hiding
   - Id: 529
     Name: NJ_SHADOWJUMP
     Description: Shadow Leap
@@ -15547,8 +15536,6 @@ Body:
     TargetType: Attack
     DamageFlags:
       IgnoreFlee: true
-    Flags:
-      IgnoreNonCritAtkBonus: true
     Range: -5
     Hit: Multi_Hit
     HitCount: 1
@@ -16600,7 +16587,6 @@ Body:
   - Id: 695
     Name: ALL_DREAM_SUMMERNIGHT
     Description: Summer Night Dream
-    # TODO check : skill type passive ?
     MaxLevel: 9
     Flags:
       IsNpc: true
@@ -16684,7 +16670,6 @@ Body:
     Range: 11
     Hit: Multi_Hit
     HitCount: -20
-    Duration1: 100
     Duration2: 18000
     SplashArea: 9
     Knockback: 2
@@ -18672,8 +18657,6 @@ Body:
     TargetType: Self
     DamageFlags:
       NoDamage: true
-    Flags:
-      IgnoreNonCritAtkBonus: true
     Hit: Single
     HitCount: 1
     Knockback: 3
@@ -18873,7 +18856,6 @@ Body:
       IgnoreFlee: true
       SimpleDefense: true
     Flags:
-      IgnoreNonCritAtkBonus: true
       TargetTrap: true
     Range: 9
     Hit: Single
@@ -21834,7 +21816,6 @@ Body:
       IgnoreFlee: true
     Flags:
       AllowOnWarg: true
-      IgnoreNonCritAtkBonus: true
       IncreaseDanceWithWugDamage: true
       Toggleable: true
     Hit: Single
@@ -21859,7 +21840,6 @@ Body:
       AllowOnWarg: true
       IgnoreAutoGuard: true
       IgnoreCicada: true
-      IgnoreNonCritAtkBonus: true
       IncreaseDanceWithWugDamage: true
     Range: 9
     Hit: Single
@@ -21890,7 +21870,6 @@ Body:
       AlterRangeVulture: true
       IgnoreAutoGuard: true
       IgnoreCicada: true
-      IgnoreNonCritAtkBonus: true
       IncreaseDanceWithWugDamage: true
     Range: 9
     Hit: Single
@@ -25059,7 +25038,6 @@ Body:
       Splash: true
       IgnoreFlee: true
     Flags:
-      IgnoreNonCritAtkBonus: true
       TargetTrap: true
     Range: 1
     Hit: Single
@@ -29454,8 +29432,6 @@ Body:
     TargetType: Ground
     DamageFlags:
       NoDamage: true
-    Flags:
-      IgnoreNonCritAtkBonus: true
     Range:
       - Level: 1
         Size: 3
@@ -31676,8 +31652,6 @@ Body:
       SplashSplit: true
       IgnoreElement: true
       IgnoreFlee: true
-    Flags:
-      IgnoreNonCritAtkBonus: true
     Range: 11
     Hit: Multi_Hit
     HitCount: -10
@@ -32788,7 +32762,6 @@ Body:
       IgnoreFlee: true
       SimpleDefense: true
     Flags:
-      IgnoreNonCritAtkBonus: true
       TargetTrap: true
     Range: 9
     Hit: Single
@@ -34603,15 +34576,15 @@ Body:
         Time: 150000
     Duration2:
       - Level: 1
-        Time: 2500
+        Time: 5000
       - Level: 2
-        Time: 2000
+        Time: 4000
       - Level: 3
-        Time: 1500
+        Time: 3000
       - Level: 4
-        Time: 1000
+        Time: 2000
       - Level: 5
-        Time: 500
+        Time: 1000
     Cooldown: 60000
     Requires:
       SpCost:
@@ -34896,7 +34869,7 @@ Body:
     FixedCastTime: 1000
     Requires:
       SpCost: 100
-      ApCost: 120
+      ApCost: 150
     Status: Dragonic_Aura
   - Id: 5211
     Name: DK_MADNESS_CRUSHER
@@ -35673,7 +35646,7 @@ Body:
     FixedCastTime: 1500
     Requires:
       SpCost: 130
-      ApCost: 15
+      ApCost: 25
     Unit:
       Id: Astral_Strike
       Range:
@@ -35976,7 +35949,6 @@ Body:
     Type: Weapon
     TargetType: Self
     DamageFlags:
-      Critical: true
       Splash: true
     Range: 9
     Hit: Single
@@ -36004,17 +35976,7 @@ Body:
         Time: 6000
       - Level: 5
         Time: 7000
-    Cooldown:
-      - Level: 1
-        Time: 1800
-      - Level: 2
-        Time: 1600
-      - Level: 3
-        Time: 1400
-      - Level: 4
-        Time: 1200
-      - Level: 5
-        Time: 1000
+    Cooldown: 1500
     Requires:
       SpCost:
         - Level: 1
@@ -36080,7 +36042,7 @@ Body:
     SplashArea: 4
     AfterCastActDelay: 500
     Duration1: 150000
-    Cooldown: 3500
+    Cooldown: 5000
     Requires:
       SpCost: 100
       ApCost: 12
@@ -36131,7 +36093,6 @@ Body:
     Type: Weapon
     TargetType: Attack
     DamageFlags:
-      Critical: true
       Splash: true
     Range: 3
     Hit: Single
@@ -36254,7 +36215,6 @@ Body:
     Type: Weapon
     TargetType: Attack
     DamageFlags:
-      Critical: true
       Splash: true
     Range: 3
     Hit: Multi_Hit
@@ -36287,7 +36247,7 @@ Body:
       Splash: true
     Range: 3
     Hit: Multi_Hit
-    HitCount: 3
+    HitCount: -3
     Element: Weapon
     SplashArea: 3
     GiveAp: 4
@@ -36343,8 +36303,6 @@ Body:
     TargetType: Attack
     DamageFlags:
       Splash: true
-    Flags:
-      IgnoreNonCritAtkBonus: true
     Range: 3
     Hit: Multi_Hit
     HitCount: 1
@@ -36377,7 +36335,7 @@ Body:
     HitCount: 5
     Element: Weapon
     SplashArea: 3
-    Cooldown: 700
+    Cooldown: 1000
     Requires:
       SpCost:
         - Level: 1
@@ -36701,6 +36659,8 @@ Body:
         - Level: 5
           Amount: 60
       State: Shield
+      Status:
+        Attack_Stance: true
     Status: Shield_Power
   - Id: 5266
     Name: IG_OVERSLASH
@@ -36962,18 +36922,15 @@ Body:
     MaxLevel: 10
     Type: Magic
     TargetType: Attack
-    DamageFlags:
-      Splash: true
     Range: 9
-    Hit: Multi_Hit
-    HitCount: 2
+    Hit: Single
+    HitCount: 1
     Element: Holy
-    SplashArea: 4
-    GiveAp: 3
+    GiveAp: 2
     CastTime: 4000
     AfterCastActDelay: 500
     Duration1: 20000
-    Cooldown: 750
+    Cooldown: 1000
     FixedCastTime: 1500
     Requires:
       SpCost:
@@ -37105,13 +37062,13 @@ Body:
         - Level: 1
           Amount: 200
         - Level: 2
-          Amount: 185
+          Amount: 190
         - Level: 3
-          Amount: 170
+          Amount: 180
         - Level: 4
-          Amount: 155
+          Amount: 170
         - Level: 5
-          Amount: 140
+          Amount: 160
     Status: Competentia
   - Id: 5279
     Name: CD_PNEUMATICUS_PROCELLA
@@ -37130,7 +37087,7 @@ Body:
     FixedCastTime: 1500
     Requires:
       SpCost: 150
-      ApCost: 15
+      ApCost: 20
     Unit:
       Id: Pneumaticus_Procella
       Range:
@@ -37209,7 +37166,7 @@ Body:
     Range: 9
     Hit: Single
     HitCount: 1
-    GiveAp: 2
+    GiveAp: 1
     AfterCastActDelay: 700
     Duration1:
       - Level: 1
@@ -37247,7 +37204,7 @@ Body:
     Range: 9
     Hit: Single
     HitCount: 1
-    GiveAp: 2
+    GiveAp: 1
     AfterCastActDelay: 700
     Duration1:
       - Level: 1
@@ -37361,7 +37318,7 @@ Body:
         Area: 3
       - Level: 5
         Area: 3
-    GiveAp: 3
+    GiveAp: 2
     CastTime: 5000
     AfterCastActDelay: 500
     Cooldown: 300
@@ -37414,25 +37371,25 @@ Body:
       SpCost: 100
       ApCost:
         - Level: 1
-          Amount: 156
-        - Level: 2
           Amount: 152
+        - Level: 2
+          Amount: 149
         - Level: 3
-          Amount: 148
+          Amount: 146
         - Level: 4
-          Amount: 144
+          Amount: 143
         - Level: 5
           Amount: 140
         - Level: 6
-          Amount: 136
+          Amount: 137
         - Level: 7
-          Amount: 132
+          Amount: 134
         - Level: 8
-          Amount: 128
+          Amount: 131
         - Level: 9
-          Amount: 124
+          Amount: 128
         - Level: 10
-          Amount: 120
+          Amount: 125
     Status: Shadow_Exceed
   - Id: 5286
     Name: SHC_DANCING_KNIFE
@@ -37633,6 +37590,8 @@ Body:
           Amount: 55
         - Level: 5
           Amount: 60
+      Weapon:
+        Dagger: true
   - Id: 5292
     Name: SHC_IMPACT_CRATER
     Description: Impact Crater
@@ -37643,7 +37602,7 @@ Body:
       Splash: true
       Critical: true
     Hit: Multi_Hit
-    HitCount: 5
+    HitCount: 1
     Element: Weapon
     SplashArea:
       - Level: 1
@@ -37658,7 +37617,6 @@ Body:
         Area: 3
     GiveAp: 3
     Duration1: 10000
-    AfterCastActDelay: 300
     Cooldown:
       - Level: 1
         Time: 5000
@@ -37673,15 +37631,19 @@ Body:
     Requires:
       SpCost:
         - Level: 1
-          Amount: 53
+          Amount: 46
         - Level: 2
-          Amount: 56
+          Amount: 54
         - Level: 3
-          Amount: 59
-        - Level: 4
           Amount: 62
+        - Level: 4
+          Amount: 70
         - Level: 5
-          Amount: 65
+          Amount: 78
+      Weapon:
+        Katar: true
+      Status:
+        Rollingcutter: true
     Status: WeaponBlock_On
   - Id: 5293
     Name: SHC_ENCHANTING_SHADOW
@@ -37739,7 +37701,7 @@ Body:
     FixedCastTime: 500
     Requires:
       SpCost: 150
-      ApCost: 120
+      ApCost: 150
     Status: Darkcrow
   - Id: 5295
     Name: MT_AXE_STOMP
@@ -37830,7 +37792,7 @@ Body:
         Area: 3
       - Level: 10
         Area: 3
-    Cooldown: 30000
+    Cooldown: 60000
     Duration1: 30000
     Duration2:
       - Level: 1
@@ -37855,7 +37817,7 @@ Body:
         Time: 300000
     Requires:
       SpCost: 150
-      ApCost: 125
+      ApCost: 150
     Status: Rush_Quake2
   - Id: 5297
     Name: MT_M_MACHINE
@@ -37888,37 +37850,54 @@ Body:
     Description: Attack Machine
     MaxLevel: 5
     Type: Weapon
-    TargetType: Attack
+    TargetType: Support
     DamageFlags:
-      Critical: true
       Splash: true
     Flags:
+      PartyOnly: true
       AllowOnMado: true
-    Range: 7
-    Hit: Multi_Hit
-    HitCount: 4
+    Range: 1
+    Hit: Single
+    HitCount: 1
     Element: Weapon
-    SplashArea: 4
-    GiveAp: 4
-    CastTime: 1000
-    AfterCastActDelay: 500
-    Cooldown: 700
-    FixedCastTime: 500
+    SplashArea:
+      - Level: 1
+        Area: 1
+      - Level: 2
+        Area: 1
+      - Level: 3
+        Area: 2
+      - Level: 4
+        Area: 2
+      - Level: 5
+        Area: 3
+    Duration1:
+      - Level: 1
+        Time: 80000
+      - Level: 2
+        Time: 120000
+      - Level: 3
+        Time: 160000
+      - Level: 4
+        Time: 200000
+      - Level: 5
+        Time: 240000
     Requires:
       SpCost:
         - Level: 1
-          Amount: 60
+          Amount: 43
         - Level: 2
-          Amount: 63
+          Amount: 46
         - Level: 3
-          Amount: 66
+          Amount: 49
         - Level: 4
-          Amount: 69
+          Amount: 52
         - Level: 5
-          Amount: 72
+          Amount: 55
       ItemCost:
         - Item: Device_Capsule
           Amount: 1
+    Status: A_Machine
   - Id: 5299
     Name: MT_D_MACHINE
     Description: Defense Machine
@@ -38118,15 +38097,7 @@ Body:
           Amount: 50
         - Level: 4
           Amount: 60
-      ApCost:
-        - Level: 1
-          Amount: 180
-        - Level: 2
-          Amount: 160
-        - Level: 3
-          Amount: 140
-        - Level: 4
-          Amount: 120
+      ApCost: 200
       ItemCost:
         - Item: Auto_Battle_Capsule
           Amount: 5
@@ -38403,15 +38374,15 @@ Body:
         Time: 150000
     Duration2:
       - Level: 1
-        Time: 2500
+        Time: 3000
       - Level: 2
-        Time: 2000
+        Time: 2500
       - Level: 3
-        Time: 1500
+        Time: 2000
       - Level: 4
-        Time: 1000
+        Time: 1500
       - Level: 5
-        Time: 500
+        Time: 1000
     Cooldown: 30000
     Requires:
       SpCost:
@@ -38705,7 +38676,7 @@ Body:
     FixedCastTime: 1000
     Requires:
       SpCost: 300
-      ApCost: 120
+      ApCost: 125
     Status: CalamityGale
   - Id: 5329
     Name: WH_HAWKBOOMERANG
@@ -39024,7 +38995,7 @@ Body:
     Hit: Single
     HitCount: 1
     Element: Weapon
-    GiveAp: 2
+    GiveAp: 1
     CastTime: 1000
     AfterCastActDelay: 700
     Duration1: 10000
@@ -40897,7 +40868,7 @@ Body:
     TargetType: Attack
     DamageFlags:
       Critical: true
-    Range: -9
+    Range: -11
     Hit: Multi_Hit
     HitCount: -2
     GiveAp: 1
@@ -41284,7 +41255,7 @@ Body:
     MaxLevel: 7
     Type: Magic
     TargetType: Attack
-    Range: -9
+    Range: -11
     GiveAp: 1
     Hit: Single
     HitCount: 1
@@ -41321,18 +41292,18 @@ Body:
     FixedCastTime: 1500
     Duration1:
       - Level: 1
-        Time: 60000
+        Time: 30000
       - Level: 2
-        Time: 90000
+        Time: 60000
       - Level: 3
-        Time: 120000
+        Time: 90000
       - Level: 4
-        Time: 150000
+        Time: 12000
       - Level: 5
-        Time: 180000
+        Time: 150000
     Requires:
       SpCost: 100
-      ApCost: 125
+      ApCost: 150
     Status: Temporary_Communion
   - Id: 5448
     Name: SH_BLESSING_OF_MYSTICAL_CREATURES
@@ -41776,7 +41747,7 @@ Body:
     FixedCastTime: 2000
     Requires:
       SpCost: 150
-      ApCost: 125
+      ApCost: 150
     Status: Hidden_Card
   - Id: 5415
     Name: NW_MISSION_BOMBARD
@@ -42155,7 +42126,7 @@ Body:
     MaxLevel: 5
     Type: Magic
     TargetType: Attack
-    Range: 9
+    Range: 11
     Hit: Single
     HitCount: 1
     Element: Endowed
@@ -42491,7 +42462,7 @@ Body:
           Amount: 170
         - Level: 10
           Amount: 180
-      ApCost: 160
+      ApCost: 180
     Status: Heaven_and_Earth
   - Id: 5449
     Name: HN_SELFSTUDY_TATICS
@@ -43265,7 +43236,7 @@ Body:
     FixedCastTime: 1000
     Requires:
       SpCost: 150
-      ApCost: 120
+      ApCost: 150
     Status: Breakinglimit
   - Id: 5462
     Name: HN_RULEBREAK
@@ -43280,7 +43251,7 @@ Body:
     FixedCastTime: 1000
     Requires:
       SpCost: 150
-      ApCost: 120
+      ApCost: 150
     Status: Rulebreak
   - Id: 5463
     Name: SKE_SKY_MASTERY
@@ -43554,7 +43525,7 @@ Body:
     Type: Weapon
     TargetType: Attack
     Range: 2
-    Hit: Multi_Hit
+    Hit: Multi_hit
     HitCount: -2
     GiveAp: 3
     Element: Weapon
@@ -43596,7 +43567,7 @@ Body:
     HitCount: -3
     GiveAp: 3
     Element: Weapon
-    SplashArea: 3
+    SplashArea: 2
     Cooldown: 3500
     FixedCastTime: 500
     Duration1: 2500
@@ -43680,7 +43651,7 @@ Body:
         Time: 900000
     Requires:
       SpCost: 100
-      ApCost: 120
+      ApCost: 150
     Status: Sky_Enchant
   - Id: 5476
     Name: SS_TOKEDASU
@@ -43838,7 +43809,7 @@ Body:
       - Level: 4
         Area: 2
       - Level: 5
-        Area: 2
+        Area: 3
       - Level: 6
         Area: 3
       - Level: 7
@@ -43846,68 +43817,45 @@ Body:
       - Level: 8
         Area: 3
       - Level: 9
-        Area: 3
+        Area: 4
       - Level: 10
-        Area: 3
+        Area: 4
     AfterCastActDelay: 250
     Cooldown: 400
     Requires:
       SpCost:
         - Level: 1
-          Amount: 37
+          Amount: 38
         - Level: 2
-          Amount: 42
+          Amount: 41
         - Level: 3
-          Amount: 47
+          Amount: 44
         - Level: 4
-          Amount: 52
+          Amount: 47
         - Level: 5
-          Amount: 57
+          Amount: 50
         - Level: 6
-          Amount: 62
+          Amount: 53
         - Level: 7
-          Amount: 67
+          Amount: 56
         - Level: 8
-          Amount: 72
+          Amount: 59
         - Level: 9
-          Amount: 77
+          Amount: 62
         - Level: 10
-          Amount: 82
+          Amount: 65
   - Id: 5482
     Name: SS_KAGEGISSEN
     Description: Shadow Flash
     MaxLevel: 10
     Type: Weapon
     TargetType: Attack
-    DamageFlags:
-      Splash: true
-      Critical: true
-    Range: 2
+    Range: 1
     Hit: Multi_Hit
     HitCount: -4
     GiveAp: 1
     Element: Weapon
-    SplashArea:
-      - Level: 1
-        Area: 2
-      - Level: 2
-        Area: 2
-      - Level: 3
-        Area: 2
-      - Level: 4
-        Area: 2
-      - Level: 5
-        Area: 2
-      - Level: 6
-        Area: 3
-      - Level: 7
-        Area: 3
-      - Level: 8
-        Area: 3
-      - Level: 9
-        Area: 3
-      - Level: 10
-        Area: 3
+    SplashArea: 1
     ActiveInstance: 10
     AfterCastActDelay: 250
     Cooldown: 500
@@ -44008,10 +43956,9 @@ Body:
     MaxLevel: 10
     Type: Weapon
     TargetType: Ground
-    Range: 9
+    Range: 1
     Hit: Multi_Hit
     HitCount: -3
-    GiveAp: 1
     Element: Weapon
     SplashArea: 2
     ActiveInstance: 13
@@ -44104,7 +44051,6 @@ Body:
     Range: 1
     Hit: Multi_Hit
     HitCount: -3
-    GiveAp: 1
     Element: Weapon
     DamageFlags:
       IgnoreFlee: true
@@ -44155,7 +44101,6 @@ Body:
     Range: 1
     Hit: Single
     HitCount: 1
-    GiveAp: 1
     Element: Weapon
     DamageFlags:
       Splash: true
@@ -44204,61 +44149,40 @@ Body:
     Description: Red Flame Cannon
     MaxLevel: 10
     Type: Magic
-    TargetType: Attack
-    Range: 9
+    TargetType: Ground
+    Range: 1
     Hit: Multi_Hit
     HitCount: -3
     ActiveInstance: 7
-    GiveAp: 1
     Element: Fire
     DamageFlags:
       Splash: true
-    SplashArea:
-      - Level: 1
-        Area: 2
-      - Level: 2
-        Area: 2
-      - Level: 3
-        Area: 2
-      - Level: 4
-        Area: 2
-      - Level: 5
-        Area: 2
-      - Level: 6
-        Area: 3
-      - Level: 7
-        Area: 3
-      - Level: 8
-        Area: 3
-      - Level: 9
-        Area: 3
-      - Level: 10
-        Area: 3
+    SplashArea: 1
     CastTime: 2000
     Cooldown: 700
     FixedCastTime: 1000
     Requires:
       SpCost:
         - Level: 1
-          Amount: 53
-        - Level: 2
-          Amount: 56
-        - Level: 3
-          Amount: 59
-        - Level: 4
-          Amount: 62
-        - Level: 5
           Amount: 65
-        - Level: 6
+        - Level: 2
           Amount: 68
-        - Level: 7
+        - Level: 3
           Amount: 71
-        - Level: 8
+        - Level: 4
           Amount: 74
-        - Level: 9
+        - Level: 5
           Amount: 77
-        - Level: 10
+        - Level: 6
           Amount: 80
+        - Level: 7
+          Amount: 83
+        - Level: 8
+          Amount: 86
+        - Level: 9
+          Amount: 89
+        - Level: 10
+          Amount: 92
       ItemCost:
         - Item: SS_Charm_F
           Amount: 1
@@ -44271,7 +44195,6 @@ Body:
     Range: 9
     Hit: Multi_Hit
     HitCount: -6
-    GiveAp: 1
     Element: Water
     DamageFlags:
       Splash: true
@@ -44329,61 +44252,40 @@ Body:
     Description: Thundering Cannon
     MaxLevel: 10
     Type: Magic
-    TargetType: Attack
-    Range: 9
+    TargetType: Ground
+    Range: 1
     Hit: Multi_Hit
     HitCount: -2
     ActiveInstance: 13
-    GiveAp: 1
     Element: Wind
     DamageFlags:
       Splash: true
-    SplashArea:
-      - Level: 1
-        Area: 2
-      - Level: 2
-        Area: 2
-      - Level: 3
-        Area: 2
-      - Level: 4
-        Area: 2
-      - Level: 5
-        Area: 2
-      - Level: 6
-        Area: 3
-      - Level: 7
-        Area: 3
-      - Level: 8
-        Area: 3
-      - Level: 9
-        Area: 3
-      - Level: 10
-        Area: 3
+    SplashArea: 1
     CastTime: 2000
     Cooldown: 700
     FixedCastTime: 1000
     Requires:
       SpCost:
         - Level: 1
-          Amount: 53
+          Amount: 47
         - Level: 2
-          Amount: 56
+          Amount: 52
         - Level: 3
-          Amount: 59
+          Amount: 57
         - Level: 4
           Amount: 62
         - Level: 5
-          Amount: 65
+          Amount: 67
         - Level: 6
-          Amount: 68
+          Amount: 72
         - Level: 7
-          Amount: 71
-        - Level: 8
-          Amount: 74
-        - Level: 9
           Amount: 77
+        - Level: 8
+          Amount: 82
+        - Level: 9
+          Amount: 87
         - Level: 10
-          Amount: 80
+          Amount: 92
       ItemCost:
         - Item: SS_Charm_L
           Amount: 1
@@ -44393,59 +44295,58 @@ Body:
     MaxLevel: 10
     Type: Magic
     TargetType: Attack
-    Range: 9
+    Range: 13
     Hit: Single
     HitCount: 1
-    GiveAp: 1
     Element: Earth
     DamageFlags:
       Splash: true
     SplashArea:
       - Level: 1
-        Area: 1
+        Area: 2
       - Level: 2
-        Area: 1
+        Area: 2
       - Level: 3
-        Area: 1
+        Area: 2
       - Level: 4
-        Area: 1
+        Area: 2
       - Level: 5
-        Area: 1
+        Area: 3
       - Level: 6
-        Area: 2
+        Area: 3
       - Level: 7
-        Area: 2
+        Area: 3
       - Level: 8
-        Area: 2
+        Area: 3
       - Level: 9
-        Area: 2
+        Area: 4
       - Level: 10
-        Area: 2
+        Area: 4
     CastTime: 3000
     Cooldown: 300
     FixedCastTime: 1000
     Requires:
       SpCost:
         - Level: 1
-          Amount: 47
+          Amount: 52
         - Level: 2
-          Amount: 49
+          Amount: 56
         - Level: 3
-          Amount: 51
+          Amount: 60
         - Level: 4
-          Amount: 53
+          Amount: 64
         - Level: 5
-          Amount: 55
+          Amount: 68
         - Level: 6
-          Amount: 57
+          Amount: 72
         - Level: 7
-          Amount: 59
+          Amount: 76
         - Level: 8
-          Amount: 61
+          Amount: 80
         - Level: 9
-          Amount: 63
+          Amount: 84
         - Level: 10
-          Amount: 65
+          Amount: 88
       ItemCost:
         - Item: SS_Charm_G
           Amount: 1
@@ -44623,11 +44524,11 @@ Body:
         Area: 3
       - Level: 5
         Area: 3
-    GiveAp: 3
+    GiveAp: 2
     AfterCastActDelay: 1000
     Cooldown: 750
     CastCancel: true
-    FixedCastTime: 1500
+    FixedCastTime: 1000    # TODO
     Requires:
       SpCost:
         - Level: 1
@@ -44670,11 +44571,11 @@ Body:
         Area: 3
       - Level: 5
         Area: 3
-    GiveAp: 3
-    AfterCastActDelay: 1000
+    GiveAp: 2
+    AfterCastActDelay: 800
     Cooldown: 700
     CastCancel: true
-    FixedCastTime: 1000
+    FixedCastTime: 1000    # TODO
     Requires:
       SpCost:
         - Level: 1
@@ -44803,7 +44704,7 @@ Body:
       - Level: 5
         Area: 3
     AfterCastActDelay: 300
-    Cooldown: 750
+    Cooldown: 1000
     Requires:
       SpCost:
         - Level: 1
@@ -44818,6 +44719,32 @@ Body:
           Amount: 72
       Status:
         Sky_Enchant: true
+  - Id: 5505
+    Name: HN_OVERCOMING_CRISIS
+    Description: Overcoming Crisis
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Range: 1
+    Duration1: 300000
+    AfterCastActDelay: 500
+    Cooldown: 60000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 70
+        - Level: 2
+          Amount: 73
+        - Level: 3
+          Amount: 76
+        - Level: 4
+          Amount: 79
+        - Level: 5
+          Amount: 82
+      ApCost: 50
+    Status: Overcoming_Crisis
   - Id: 5506
     Name: SH_CHUL_HO_BATTERING
     Description: Chulho Battering
@@ -44826,7 +44753,7 @@ Body:
     TargetType: Attack
     DamageFlags:
       Critical: true
-    Range: 9
+    Range: 7
     Hit: Multi_Hit
     HitCount: 5
     GiveAp: 1
@@ -44847,7 +44774,7 @@ Body:
       - Level: 7
         Area: 3
     CastCancel: true
-    AfterCastActDelay: 700
+    AfterCastActDelay: 1000
     Cooldown: 700
     FixedCastTime: 1000
     Requires:
@@ -44915,32 +44842,6 @@ Body:
           Amount: 85
         - Level: 7
           Amount: 88
-  - Id: 5505
-    Name: HN_OVERCOMING_CRISIS
-    Description: Overcoming Crisis
-    MaxLevel: 5
-    Type: Magic
-    TargetType: Self
-    DamageFlags:
-      NoDamage: true
-    Range: 1
-    Duration1: 300000
-    AfterCastActDelay: 500
-    Cooldown: 60000
-    Requires:
-      SpCost:
-        - Level: 1
-          Amount: 70
-        - Level: 2
-          Amount: 73
-        - Level: 3
-          Amount: 76
-        - Level: 4
-          Amount: 79
-        - Level: 5
-          Amount: 82
-      ApCost: 50
-    Status: Overcoming_Crisis
   - Id: 6001
     Name: DK_DRAGONIC_BREATH
     Description: Dragonic Breath
@@ -44951,7 +44852,6 @@ Body:
       Splash: true
       IgnoreDefense: true
     Flags:
-      IgnoreNonCritAtkBonus: true
       TargetTrap: true
     Range: 9
     GiveAp: 2
@@ -45319,7 +45219,7 @@ Body:
       - Level: 10
         Area: 3
     CastTime: 1000
-    AfterCastActDelay: 1000
+    AfterCastActDelay: 1200
     Cooldown: 700
     FixedCastTime: 1000
     Requires:
@@ -45442,15 +45342,15 @@ Body:
         Area: 3
     Cooldown:
       - Level: 1
-        Time: 1750
+        Time: 2000
       - Level: 2
-        Time: 1500
+        Time: 1750
       - Level: 3
-        Time: 1250
+        Time: 1500
       - Level: 4
-        Time: 1000
+        Time: 1250
       - Level: 5
-        Time: 750
+        Time: 1000
     Requires:
       SpCost:
         - Level: 1
@@ -45494,15 +45394,15 @@ Body:
     Requires:
       SpCost:
         - Level: 1
-          Amount: 57
+          Amount: 62
         - Level: 2
-          Amount: 59
+          Amount: 64
         - Level: 3
-          Amount: 61
+          Amount: 66
         - Level: 4
-          Amount: 63
+          Amount: 68
         - Level: 5
-          Amount: 65
+          Amount: 70
       Weapon:
         2hAxe: true
   - Id: 6508
@@ -45618,158 +45518,6 @@ Body:
           Amount: 76
       Status:
         Mystery_Powder: true
-  - Id: 6512
-    Name: ABC_HIT_AND_SLIDING
-    Description: Hit And Sliding
-    MaxLevel: 5
-    Type: Weapon
-    TargetType: Attack
-    Range: 2
-    Hit: Multi_Hit
-    HitCount: -5
-    Element: Weapon
-    GiveAp: 2
-    Duration1: 60000
-    Cooldown:
-      - Level: 1
-        Time: 3000
-      - Level: 2
-        Time: 2500
-      - Level: 3
-        Time: 2000
-      - Level: 4
-        Time: 1500
-      - Level: 5
-        Time: 1000
-    Requires:
-      SpCost:
-        - Level: 1
-          Amount: 43
-        - Level: 2
-          Amount: 46
-        - Level: 3
-          Amount: 49
-        - Level: 4
-          Amount: 52
-        - Level: 5
-          Amount: 55
-    Status: Chasing
-  - Id: 6513
-    Name: ABC_CHASING_BREAK
-    Description: Chasing Break
-    MaxLevel: 5
-    Type: Weapon
-    TargetType: Attack
-    DamageFlags:
-      Splash: true
-    Range: 7
-    Hit: Multi_Hit
-    HitCount: 5
-    SplashArea:
-      - Level: 1
-        Area: 2
-      - Level: 2
-        Area: 2
-      - Level: 3
-        Area: 2
-      - Level: 4
-        Area: 3
-      - Level: 5
-        Area: 3
-    Element: Weapon
-    GiveAp: 2
-    AfterCastActDelay: 1000
-    Cooldown: 700
-    Requires:
-      SpCost:
-        - Level: 1
-          Amount: 62
-        - Level: 2
-          Amount: 66
-        - Level: 3
-          Amount: 70
-        - Level: 4
-          Amount: 74
-        - Level: 5
-          Amount: 78
-  - Id: 6514
-    Name: ABC_CHASING_SHOT
-    Description: Chasing Shot
-    MaxLevel: 5
-    Type: Weapon
-    TargetType: Attack
-    DamageFlags:
-      Splash: true
-      Critical: true
-    Range: 7
-    Hit: Multi_Hit
-    HitCount: 2
-    SplashArea:
-      - Level: 1
-        Area: 2
-      - Level: 2
-        Area: 2
-      - Level: 3
-        Area: 2
-      - Level: 4
-        Area: 3
-      - Level: 5
-        Area: 3
-    Element: Weapon
-    GiveAp: 2
-    AfterCastActDelay: 500
-    CastTime: 1000
-    Cooldown: 750
-    FixedCastTime: 1000
-    Requires:
-      SpCost:
-        - Level: 1
-          Amount: 85
-        - Level: 2
-          Amount: 90
-        - Level: 3
-          Amount: 95
-        - Level: 4
-          Amount: 100
-        - Level: 5
-          Amount: 105
-      Weapon:
-        Bow: true
-  - Id: 6516
-    Name: AG_ENERGY_CONVERSION
-    Description: Energy Conversion
-    MaxLevel: 5
-    Type: Magic
-    TargetType: Self
-    DamageFlags:
-      NoDamage: true
-    CastTime: 1000
-    Cooldown:
-      - Level: 1
-        Time: 15000
-      - Level: 2
-        Time: 12000
-      - Level: 3
-        Time: 9000
-      - Level: 4
-        Time: 6000
-      - Level: 5
-        Time: 3000
-    FixedCastTime: 1500
-    AfterCastActDelay: 500
-    Requires:
-      SpCost: 10
-      ApCost:
-        - Level: 1
-          Amount: 13
-        - Level: 2
-          Amount: 11
-        - Level: 3
-          Amount: 9
-        - Level: 4
-          Amount: 7
-        - Level: 5
-          Amount: 5
   - Id: 6511
     Name: SHC_CROSS_SLASH
     Description: Cross Slash
@@ -45811,6 +45559,110 @@ Body:
         - Level: 5
           Amount: 78
     Status: WeaponBlock_On
+  - Id: 6512
+    Name: ABC_HIT_AND_SLIDING
+    Description: Hit And Sliding
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Range: 2
+    Hit: Multi_Hit
+    HitCount: -5
+    Element: Weapon
+    GiveAp: 2
+    Duration1: 60000
+    Cooldown: 1500
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 43
+        - Level: 2
+          Amount: 46
+        - Level: 3
+          Amount: 49
+        - Level: 4
+          Amount: 52
+        - Level: 5
+          Amount: 55
+    Status: Chasing
+  - Id: 6513
+    Name: ABC_CHASING_BREAK
+    Description: Chasing Break
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    DamageFlags:
+      Splash: true
+    Range: 7
+    Hit: Multi_Hit
+    HitCount: 5
+    SplashArea:
+      - Level: 1
+        Area: 2
+      - Level: 2
+        Area: 2
+      - Level: 3
+        Area: 2
+      - Level: 4
+        Area: 3
+      - Level: 5
+        Area: 3
+    Element: Weapon
+    GiveAp: 2
+    Cooldown: 1500
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 62
+        - Level: 2
+          Amount: 66
+        - Level: 3
+          Amount: 70
+        - Level: 4
+          Amount: 74
+        - Level: 5
+          Amount: 78
+  - Id: 6514
+    Name: ABC_CHASING_SHOT
+    Description: Chasing Shot
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    DamageFlags:
+      Splash: true
+      Critical: true
+    Range: 7
+    Hit: Multi_Hit
+    HitCount: 2
+    SplashArea:
+      - Level: 1
+        Area: 2
+      - Level: 2
+        Area: 2
+      - Level: 3
+        Area: 2
+      - Level: 4
+        Area: 3
+      - Level: 5
+        Area: 3
+    Element: Weapon
+    GiveAp: 2
+    Cooldown: 1500
+    FixedCastTime: 300 #TODO: confirm fixed cast time
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 85
+        - Level: 2
+          Amount: 90
+        - Level: 3
+          Amount: 95
+        - Level: 4
+          Amount: 100
+        - Level: 5
+          Amount: 105
+      Weapon:
+        Bow: true
   - Id: 6515
     Name: ABC_ABYSS_FLAME
     Description: Abyss Flame
@@ -45818,6 +45670,7 @@ Body:
     Type: Magic
     TargetType: Attack
     DamageFlags:
+      NoDamage: true
       Splash: true
     Range: 9
     Hit: Multi_Hit
@@ -45852,6 +45705,41 @@ Body:
           Amount: 94
         - Level: 5
           Amount: 98
+  - Id: 6516
+    Name: AG_ENERGY_CONVERSION
+    Description: Energy Conversion
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    CastTime: 1000
+    Cooldown:
+      - Level: 1
+        Time: 15000
+      - Level: 2
+        Time: 12000
+      - Level: 3
+        Time: 9000
+      - Level: 4
+        Time: 6000
+      - Level: 5
+        Time: 3000
+    FixedCastTime: 1500
+    AfterCastActDelay: 500
+    Requires:
+      SpCost: 10
+      ApCost:
+        - Level: 1
+          Amount: 22
+        - Level: 2
+          Amount: 19
+        - Level: 3
+          Amount: 16
+        - Level: 4
+          Amount: 13
+        - Level: 5
+          Amount: 10
   - Id: 6517
     Name: EM_PSYCHIC_STREAM
     Description: Psychic Stream
@@ -45890,15 +45778,15 @@ Body:
         Time: 500
     Cooldown:
       - Level: 1
-        Time: 10000
+        Time: 12500
       - Level: 2
-        Time: 8000
+        Time: 10000
       - Level: 3
-        Time: 6000
+        Time: 7500
       - Level: 4
-        Time: 4000
+        Time: 5000
       - Level: 5
-        Time: 2000
+        Time: 2500
     FixedCastTime: 1500
     Requires:
       SpCost:
@@ -45921,11 +45809,9 @@ Body:
     TargetType: Attack
     DamageFlags:
       Splash: true
-    #Flags:
-      #MultiHitOnPlants: true
     Range: 9
     Hit: Multi_Hit
-    HitCount: -5
+    HitCount: 5
     Element: Holy
     SplashArea: 3
     GiveAp: 2
@@ -46045,10 +45931,8 @@ Body:
       - Level: 5
         Area: 4
     CastCancel: true
-    CastTime: 2000
-    AfterCastActDelay: 1000
-    Cooldown: 400
-    FixedCastTime: 1000
+    Cooldown: 1500
+    FixedCastTime: 500
     Requires:
       SpCost:
         - Level: 1
@@ -46079,6 +45963,7 @@ Body:
     Hit: Multi_Hit
     HitCount: 5
     Element: Fire
+    GiveAp: 2
     SplashArea:
       - Level: 1
         Area: 2
@@ -49341,7 +49226,6 @@ Body:
       NoDamage: true
     Hit: Single
     HitCount: 1
-    Duration1: 60000
     Requires:
       SpCost: 1
     Status: AutoBerserk

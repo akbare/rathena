@@ -64,6 +64,12 @@ class MapGuild;
 #define ATTENDANCE_DATE_VAR "#AttendanceDate"
 #define ATTENDANCE_COUNT_VAR "#AttendanceCounter"
 #define ACHIEVEMENTLEVEL "AchievementLevel"
+#ifndef GOLDPC_POINT_VAR
+	#define GOLDPC_POINT_VAR "Goldpc_Points"
+#endif
+#ifndef GOLDPC_SECONDS_VAR
+	#define GOLDPC_SECONDS_VAR "Goldpc_Seconds"
+#endif
 
 //Total number of classes (for data storage)
 #define CLASS_COUNT (JOB_MAX - JOB_NOVICE_HIGH + JOB_MAX_BASIC)
@@ -942,6 +948,8 @@ public:
 
 	std::vector<uint32> party_booking_requests;
 
+	int32 goldpc_tid;
+
 	void update_look( _look look );
 };
 
@@ -1366,6 +1374,54 @@ public:
 
 extern PlayerStatPointDatabase statpoint_db;
 
+enum EEmotionStatus : uint8
+{
+	EMSG_EMOTION_EXPANTION_USE_FAIL_DATE,
+	EMSG_EMOTION_EXPANTION_USE_FAIL_UNPURCHASED,
+	EMSG_EMOTION_USE_FAIL_SKILL_LEVEL,
+	EMSG_EMOTION_EXPANTION_USE_FAIL_UNKNOWN,
+};
+
+enum EEmotionExpantionStatus : uint8
+{
+	EMSG_EMOTION_EXPANTION_NOT_ENOUGH_NYANGVINE,
+	EMSG_EMOTION_EXPANTION_FAIL_DATE,
+	EMSG_EMOTION_EXPANTION_FAIL_ALREADY_BUY,
+	EMSG_EMOTION_EXPANTION_FAIL_ANOTHER_SALE_BUY,
+	EMSG_EMOTION_EXPANTION_NOT_ENOUGH_BASICSKILL_LEVEL,
+	EMSG_NOT_YET_SALE_START_TIME,
+	EMSG_EMOTION_EXPANTION_FAIL_UNKNOWN,
+};
+
+struct s_emotion_db
+{
+	uint16 Id;
+	uint16 Price;
+	uint16 Type;
+	uint32 SaleStart;
+	uint32 SaleEnd;
+	uint16 SaleRentalPeriod;
+	std::vector<emotion_type> Emotions;
+};
+
+class EmotionDatabase : public TypesafeCachedYamlDatabase<uint16, s_emotion_db>
+{
+public:
+	EmotionDatabase() : TypesafeCachedYamlDatabase("EMOTION_DB", 1) {}
+
+	const std::string getDefaultLocation() override;
+	uint64 parseBodyNode(const ryml::NodeRef &node) override;
+};
+
+extern EmotionDatabase emotion_db;
+
+void do_init_emotions(void);
+void do_final_emotions(void);
+
+void pc_use_emotion(map_session_data* const sd, const uint16 ExpantionId, const uint16 EmotionId);
+void pc_buy_emotion_expantion(map_session_data* const sd, const uint16 ExapntionId, const uint16 ItemId, const uint8 Amount);
+void pc_load_emotion_expantion_list(map_session_data* const sd);
+
 /// Enum of Summoner Power of 
 enum e_summoner_power_type {
 	SUMMONER_POWER_LAND = 0,
@@ -1786,13 +1842,17 @@ void pc_macro_captcha_register_upload(map_session_data & sd, uint16 upload_size,
 TIMER_FUNC(pc_macro_detector_timeout);
 void pc_macro_detector_process_answer(map_session_data &sd, const char captcha_answer[CAPTCHA_ANSWER_SIZE_MAX]);
 void pc_macro_detector_disconnect(map_session_data &sd);
+void clif_macro_user_report_ack(map_session_data *sd, int32 status, const char* report_name);
 
 // Macro Reporter
 void pc_macro_reporter_area_select(map_session_data &sd, const int16 x, const int16 y, const int8 radius);
 void pc_macro_reporter_process(map_session_data &sd, int32 reporter_account_id = -1);
+void clif_parse_macro_user_report(int32 fd, map_session_data *sd);
 
 #ifdef MAP_GENERATOR
 void pc_reputation_generate();
 #endif
+
+TIMER_FUNC(pc_goldpc_update);
 
 #endif /* PC_HPP */
